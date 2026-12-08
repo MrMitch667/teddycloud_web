@@ -572,7 +572,12 @@
                 "savedSuccessfullyDetails": "TAP \"{{file}}\" zapisany pomyślnie w \"{{path}}\"!",
                 "savingFailed": "Zapis TAP nie powiódł się!",
                 "savingFailedDetails": "Zapis TAP \"{{file}}\" w \"{{path}}\" nie powiódł się:"
-            }
+            },
+            "encode": "Koduj playlistę TAP do TAF",
+            "encodeSuccessful": "Kodowanie TAP zakończone",
+            "encodeSuccessfulDetails": "Plik TAP \"{{file}}\" został zakodowany.",
+            "encodeFailed": "Kodowanie TAP nie powiodło się",
+            "encodeFailedDetails": "Kodowanie \"{{file}}\" nie powiodło się: {{error}}"
         },
         "title": "Przeglądarka plików",
         "unmarkAsListened": "Oznacz jako nieodsłuchane",
