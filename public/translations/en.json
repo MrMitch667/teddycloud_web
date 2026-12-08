@@ -572,7 +572,12 @@
                 "savedSuccessfullyDetails": "TAP \"{{file}}\" saved in \"{{path}}\" sucessfully!",
                 "savingFailed": "TAP saving failed!",
                 "savingFailedDetails": "TAP \"{{file}}\" saving in \"{{path}}\" failed:"
-            }
+            },
+            "encode": "Encode TAP playlist to TAF",
+            "encodeSuccessful": "TAP encoding completed",
+            "encodeSuccessfulDetails": "TAP \"{{file}}\" was encoded successfully.",
+            "encodeFailed": "TAP encoding failed",
+            "encodeFailedDetails": "Encoding \"{{file}}\" failed: {{error}}"
         },
         "title": "Filebrowser",
         "unmarkAsListened": "Mark as not listened",
