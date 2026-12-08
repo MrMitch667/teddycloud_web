@@ -572,7 +572,12 @@
                 "savedSuccessfullyDetails": "TAP \"{{file}}\" salvato correttamente in \"{{path}}\"!",
                 "savingFailed": "Salvataggio TAP non riuscito!",
                 "savingFailedDetails": "Salvataggio del TAP \"{{file}}\" in \"{{path}}\" non riuscito:"
-            }
+            },
+            "encode": "Codifica playlist TAP in TAF",
+            "encodeSuccessful": "Codifica TAP completata",
+            "encodeSuccessfulDetails": "La TAP \"{{file}}\" è stata codificata correttamente.",
+            "encodeFailed": "Codifica TAP non riuscita",
+            "encodeFailedDetails": "Codifica di \"{{file}}\" non riuscita: {{error}}"
         },
         "title": "Gestione file",
         "unmarkAsListened": "Segna come non ascoltato",
