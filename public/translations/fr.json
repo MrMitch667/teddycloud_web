@@ -572,7 +572,12 @@
                 "savedSuccessfullyDetails": "Le TAP \"{{file}}\" a été enregistré avec succès dans \"{{path}}\".",
                 "savingFailed": "Échec de l'enregistrement du TAP !",
                 "savingFailedDetails": "L'enregistrement du TAP \"{{file}}\" dans \"{{path}}\" a échoué :"
-            }
+            },
+            "encode": "Encoder la playlist TAP en TAF",
+            "encodeSuccessful": "Encodage TAP terminé",
+            "encodeSuccessfulDetails": "La TAP \"{{file}}\" a été encodée avec succès.",
+            "encodeFailed": "Échec de l’encodage TAP",
+            "encodeFailedDetails": "Échec de l’encodage de \"{{file}}\": {{error}}"
         },
         "title": "Navigateur de fichiers",
         "unmarkAsListened": "Marquer comme non écouté",
