@@ -572,7 +572,12 @@
                 "savedSuccessfullyDetails": "TAP \"{{file}}\" wurde erfolgreich in \"{{path}}\" gespeichert!",
                 "savingFailed": "TAP-Speichern fehlgeschlagen!",
                 "savingFailedDetails": "Speichern der TAP-Datei \"{{file}}\" in \"{{path}}\" ist fehlgeschlagen:"
-            }
+            },
+            "encode": "TAP-Playlist zu TAF kodieren",
+            "encodeSuccessful": "TAP-Kodierung abgeschlossen",
+            "encodeSuccessfulDetails": "TAP \"{{file}}\" wurde erfolgreich kodiert.",
+            "encodeFailed": "TAP-Kodierung fehlgeschlagen",
+            "encodeFailedDetails": "Kodierung von \"{{file}}\" fehlgeschlagen: {{error}}"
         },
         "title": "Dateibrowser",
         "unmarkAsListened": "Als nicht gehört markieren",
