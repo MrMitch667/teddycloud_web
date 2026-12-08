@@ -468,7 +468,7 @@ export const FileBrowser: React.FC<{
 
         try {
             const response = await api.apiPostTeddyCloudRaw(
-                `/api/fileTapEncode?special=${encodeURIComponent(special)}`,
+                `/api/fileTapEncode?special=${encodeURIComponent(special)}${overlay ? `&overlay=${encodeURIComponent(overlay)}` : ""}`,
                 `path=${encodeURIComponent(normalizedPath)}`,
             );
             const responseText = await response.text();
