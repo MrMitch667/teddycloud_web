@@ -442,6 +442,19 @@ export const FileBrowser: React.FC<{
         setSelectedRowKeys(newSelectedRowKeys);
     };
 
+    const selectedTapFiles = files.filter(
+        (file) =>
+            selectedRowKeys.includes(file.name) &&
+            !file.isDir &&
+            file.name.toLowerCase().endsWith(".tap"),
+    );
+
+    const encodeSelectedTapFiles = async () => {
+        for (const file of selectedTapFiles) {
+            await handleEncodeTapClick(`${path}/${file.name}`);
+        }
+    };
+
     // dir navigation
     const handleDirClick = (dirPath: string) => {
         const newPath = buildDirPath(dirPath);
@@ -518,7 +531,6 @@ export const FileBrowser: React.FC<{
         handleFileDownload: handleFileDownloadClick,
         migrateContent2Lib,
         handleEditTapClick: openEditTap,
-        handleEncodeTapClick,
         handleEditTafMetaDataClick: openTafMetaEditor,
         showRenameDialog,
         showMoveDialog,
@@ -817,6 +829,23 @@ export const FileBrowser: React.FC<{
                                                 </div>
                                             </Button>
                                         </Tooltip>
+                                        {special === "library" && selectedTapFiles.length > 0 && (
+                                            <Tooltip
+                                                open={!canHover ? false : undefined}
+                                                key="encodeSelectedTapFiles"
+                                                title={t("fileBrowser.tap.encode")}
+                                            >
+                                                <Button
+                                                    size="small"
+                                                    icon={<CloudSyncOutlined />}
+                                                    onClick={encodeSelectedTapFiles}
+                                                >
+                                                    <div className="showBigDevicesOnly showMediumDevicesOnly">
+                                                        {t("fileBrowser.tap.encode")}
+                                                    </div>
+                                                </Button>
+                                            </Tooltip>
+                                        )}
                                         {withinTafBoundaries(
                                             files.filter(
                                                 (item) =>
