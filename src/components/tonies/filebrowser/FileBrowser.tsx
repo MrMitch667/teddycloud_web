@@ -121,6 +121,7 @@ export const FileBrowser: React.FC<{
     const [uploadFileList, setUploadFileList] = useState<any[]>([]);
 
     const [isEncodeFilesModalOpen, setIsEncodeFilesModalOpen] = useState<boolean>(false);
+    const [encodingTapFiles, setEncodingTapFiles] = useState<boolean>(false);
     const [encodeFileList, setEncodeFileList] = useState<FileObject[]>([]);
 
     const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
@@ -450,8 +451,13 @@ export const FileBrowser: React.FC<{
     );
 
     const encodeSelectedTapFiles = async () => {
-        for (const file of selectedTapFiles) {
-            await handleEncodeTapClick(`${path}/${file.name}`);
+        setEncodingTapFiles(true);
+        try {
+            for (const file of selectedTapFiles) {
+                await handleEncodeTapClick(`${path}/${file.name}`);
+            }
+        } finally {
+            setEncodingTapFiles(false);
         }
     };
 
@@ -839,6 +845,7 @@ export const FileBrowser: React.FC<{
                                                     size="small"
                                                     icon={<CloudSyncOutlined />}
                                                     onClick={encodeSelectedTapFiles}
+                                                    disabled={encodingTapFiles}
                                                 >
                                                     <div className="showBigDevicesOnly showMediumDevicesOnly">
                                                         {t("fileBrowser.tap.encode")}
