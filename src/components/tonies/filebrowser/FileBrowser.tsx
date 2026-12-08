@@ -58,6 +58,8 @@ import CustomJsonSnippetModal from "./modals/CustomJsonSnippetModal";
 import { backendUrl, withBase } from "../../../utils/basePath";
 import { TeddyCloudApi } from "../../../api";
 import { defaultAPIConfig } from "../../../config/defaultApiConfig";
+import { useTeddyCloud } from "../../../provider/TeddyCloudProvider";
+import { NotificationTypeEnum } from "../../../types/teddyCloudNotificationTypes";
 
 const { Paragraph } = Typography;
 
@@ -85,6 +87,7 @@ export const FileBrowser: React.FC<{
     const { t } = useTranslation();
     const { playAudio } = useAudioContext();
     const { token } = useToken();
+    const { addNotification } = useTeddyCloud();
 
     const [currentFile, setCurrentFile] = useState<string>("");
     const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
@@ -455,6 +458,45 @@ export const FileBrowser: React.FC<{
         return numberOfFiles > 0 && numberOfFiles <= MAX_FILES;
     };
 
+    // Explicitly pre-encode a TAP playlist into its cached TAF.
+    const handleEncodeTapClick = async (fullPath: string) => {
+        const normalizedPath = fullPath
+            .split("/")
+            .filter(Boolean)
+            .map((segment) => decodeURIComponent(segment))
+            .join("/");
+
+        try {
+            const response = await api.apiPostTeddyCloudRaw(
+                `/api/fileTapEncode?special=${encodeURIComponent(special)}`,
+                `path=${encodeURIComponent(normalizedPath)}`,
+            );
+            const responseText = await response.text();
+
+            if (!response.ok) {
+                throw new Error(responseText || `HTTP ${response.status}`);
+            }
+
+            addNotification(
+                NotificationTypeEnum.Success,
+                t("fileBrowser.tap.encodeSuccessful"),
+                t("fileBrowser.tap.encodeSuccessfulDetails", { file: normalizedPath }),
+                t("fileBrowser.title"),
+            );
+            setRebuildList((prev) => !prev);
+        } catch (error: any) {
+            addNotification(
+                NotificationTypeEnum.Warning,
+                t("fileBrowser.tap.encodeFailed"),
+                t("fileBrowser.tap.encodeFailedDetails", {
+                    file: normalizedPath,
+                    error: error?.message || String(error),
+                }),
+                t("fileBrowser.title"),
+            );
+        }
+    };
+
     // columns
 
     const columns = createColumns({
@@ -476,6 +518,7 @@ export const FileBrowser: React.FC<{
         handleFileDownload: handleFileDownloadClick,
         migrateContent2Lib,
         handleEditTapClick: openEditTap,
+        handleEncodeTapClick,
         handleEditTafMetaDataClick: openTafMetaEditor,
         showRenameDialog,
         showMoveDialog,
