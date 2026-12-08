@@ -8,6 +8,7 @@ import {
     CloudServerOutlined,
     TruckOutlined,
     EditOutlined,
+    FileAddOutlined,
     FormOutlined,
     NodeExpandOutlined,
     DeleteOutlined,
@@ -71,6 +72,7 @@ export interface CreateColumnsOptions {
 
     migrateContent2Lib?: (ruid: string, libroot: boolean, overlay?: string) => void;
     handleEditTapClick?: (fullPath: string) => void;
+    handleEncodeTapClick?: (fullPath: string) => void;
     handleEditTafMetaDataClick?: (path: string, record: Record) => void;
     showRenameDialog?: (fileName: string) => void;
     showMoveDialog?: (fileName: string) => void;
@@ -108,6 +110,7 @@ export const createColumns = (options: CreateColumnsOptions): any[] => {
         handleFileDownload,
         migrateContent2Lib,
         handleEditTapClick,
+        handleEncodeTapClick,
         handleEditTafMetaDataClick,
         showRenameDialog,
         showMoveDialog,
@@ -544,6 +547,26 @@ export const createColumns = (options: CreateColumnsOptions): any[] => {
             }
 
             if (mode === "full") {
+                if (
+                    special === "library" &&
+                    !record.isDir &&
+                    record.name.toLowerCase().endsWith(".tap") &&
+                    handleEncodeTapClick
+                ) {
+                    actions.push(
+                        <Tooltip
+                            open={!canHover ? false : undefined}
+                            key={`action-encode-tap-${record.name}`}
+                            title={t("fileBrowser.tap.encode")}
+                        >
+                            <FileAddOutlined
+                                style={{ margin: "4px 8px 4px 0", padding: 4 }}
+                                onClick={() => handleEncodeTapClick(path + "/" + record.name)}
+                            />
+                        </Tooltip>,
+                    );
+                }
+
                 if (isTapList && record.name.includes(".tap") && handleEditTapClick) {
                     actions.push(
                         <Tooltip
