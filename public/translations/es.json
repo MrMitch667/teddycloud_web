@@ -572,7 +572,12 @@
                 "savedSuccessfullyDetails": "Le TAP \"{{file}}\" a été enregistré avec succès dans \"{{path}}\".",
                 "savingFailed": "Échec de l’enregistrement du TAP !",
                 "savingFailedDetails": "L’enregistrement du TAP \"{{file}}\" dans \"{{path}}\" a échoué :"
-            }
+            },
+            "encode": "Codificar lista TAP a TAF",
+            "encodeSuccessful": "Codificación TAP completada",
+            "encodeSuccessfulDetails": "La TAP \"{{file}}\" se codificó correctamente.",
+            "encodeFailed": "Error al codificar TAP",
+            "encodeFailedDetails": "Error al codificar \"{{file}}\": {{error}}"
         },
         "title": "Explorador de archivos",
         "unmarkAsListened": "Marcar como no escuchado",
