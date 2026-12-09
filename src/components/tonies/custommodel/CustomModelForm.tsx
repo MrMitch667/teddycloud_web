@@ -270,13 +270,16 @@ export const CustomModelForm: React.FC<CustomModelFormProps> = ({
             children: (
                 <>
                     <Form.Item
-                        name="tap"
                         label="TAP source"
                         extra="Optional. The tracklist is read from this TAP and refreshed when the file changes."
                     >
                         <Space.Compact style={{ width: "100%" }}>
-                            <Input placeholder="lib://folder/playlist.tap" />
-                            <Button onClick={() => setTapSelectModalOpen(true)}>Browse</Button>
+                            <Form.Item name="tap" noStyle>
+                                <Input placeholder="lib://folder/playlist.tap" />
+                            </Form.Item>
+                            <Button htmlType="button" onClick={() => setTapSelectModalOpen(true)}>
+                                Browse
+                            </Button>
                         </Space.Compact>
                     </Form.Item>
                     <Form.List name="audioPairs">
