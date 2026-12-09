@@ -18,6 +18,8 @@ export type CustomEntry = {
     language?: string;
     category?: string;
     pic?: string;
+    /** Library-relative path to the TAP playlist that owns this model's tracklist. */
+    tap?: string;
 };
 
 export type FormValues = {
@@ -30,6 +32,7 @@ export type FormValues = {
     language?: string;
     category?: string;
     pic?: string;
+    tap?: string;
     audioPairs: AudioPair[];
     tracks: TrackRow[];
 };

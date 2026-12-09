@@ -35,6 +35,8 @@ interface SelectAudioModalProps {
     /** Optional title override */
     title?: string;
     zIndex?: number;
+    /** Override selectable extensions, e.g. [".tap"] for a TAP source picker. */
+    filetypeFilter?: string[];
 }
 
 export const SelectAudioModal: React.FC<SelectAudioModalProps> = ({
@@ -46,6 +48,7 @@ export const SelectAudioModal: React.FC<SelectAudioModalProps> = ({
     initialPath = "",
     title: titleProp,
     zIndex = undefined,
+    filetypeFilter: filetypeFilterProp,
 }) => {
     const { t } = useTranslation();
     const { token } = useToken();
@@ -115,7 +118,7 @@ export const SelectAudioModal: React.FC<SelectAudioModalProps> = ({
     const title = titleProp ?? defaultTitle;
     // If TAF header data is required (audio_id/hash), only .taf is valid.
     // .tap does not provide the required header metadata for this flow.
-    const allowedFileTypes = requireTafHeader ? [".taf"] : [".taf", ".tap"];
+    const allowedFileTypes = filetypeFilterProp ?? (requireTafHeader ? [".taf"] : [".taf", ".tap"]);
 
     const footer = (
         <div

@@ -88,6 +88,7 @@ const CHANGED_TEXT_FIELDS: ReadonlySet<keyof CustomEntry> = new Set([
     "language",
     "category",
     "pic",
+    "tap",
 ]);
 
 interface CustomModelEditorProps {
@@ -141,6 +142,8 @@ export const CustomModelEditor: React.FC<CustomModelEditorProps> = ({
 
     const [imageManagerOpen, setImageManagerOpen] = useState(false);
     const [selectAudioModalOpen, setSelectAudioModalOpen] = useState(false);
+    // TAP source selection is separate from the model's generated TAF identities.
+    const [tapSelectModalOpen, setTapSelectModalOpen] = useState(false);
     const [keySelectAudioFileBrowser, setKeySelectAudioFileBrowser] = useState(0);
     const [targetAudioPairIndex, setTargetAudioPairIndex] = useState<number | null>(null);
 
@@ -282,6 +285,7 @@ export const CustomModelEditor: React.FC<CustomModelEditorProps> = ({
                 language: known?.language || "",
                 category: "",
                 pic: known?.picture || "",
+                tap: "",
                 audio_id: [audioSource.audioId],
                 hash: [audioSource.hash],
                 tracks: tracks.length > 0 ? tracks : undefined,
@@ -299,6 +303,7 @@ export const CustomModelEditor: React.FC<CustomModelEditorProps> = ({
             language: tonieCardProps?.tonieInfo?.language || "",
             category: "",
             pic: tonieCardProps?.tonieInfo?.picture || "",
+            tap: "",
             audio_id: seedAudioId,
             hash: seedHash,
             tracks: undefined,
@@ -456,8 +461,19 @@ export const CustomModelEditor: React.FC<CustomModelEditorProps> = ({
         setSaving(true);
         try {
             await postJson("/api/toniesCustomJsonUpsert", draft);
+            const savedResponse = await api.apiGetTeddyCloudApiRaw("/api/toniesCustomJson");
+            if (!savedResponse.ok) {
+                throw new Error(`Failed to reload saved custom models (${savedResponse.status})`);
+            }
+            const savedData = await savedResponse.json();
+            const normalizedSaved = Array.isArray(savedData)
+                ? savedData.map((entry) => normalizeEntryFromApi(entry))
+                : [];
+            const savedEntry = normalizedSaved.find(
+                (entry) => toModelKey(entry.model) === toModelKey(draft.model),
+            );
             const next = customEntries.map((entry) => cloneEntry(entry));
-            next[editIndex!] = draft;
+            next[editIndex!] = savedEntry ?? draft;
             setCustomEntries(next);
             setPersistedEntries(next.map((e) => cloneEntry(e)));
             if (!silent) {
@@ -999,6 +1015,7 @@ export const CustomModelEditor: React.FC<CustomModelEditorProps> = ({
             normalizeText(draft.category) !== normalizeText(entry.category) ||
             normalizeText(draft.no) !== normalizeText(entry.no) ||
             normalizeText(draft.pic) !== normalizeText(entry.pic) ||
+            normalizeText(draft.tap) !== normalizeText(entry.tap) ||
             !areStringArraysEqual(normalizeAudioPairs(draft), normalizeAudioPairs(entry)) ||
             !areStringArraysEqual(normalizeTracks(draft), normalizeTracks(entry))
         );
@@ -1026,6 +1043,7 @@ export const CustomModelEditor: React.FC<CustomModelEditorProps> = ({
             setTargetAudioPairIndex={setTargetAudioPairIndex}
             setKeySelectAudioFileBrowser={setKeySelectAudioFileBrowser}
             setSelectAudioModalOpen={setSelectAudioModalOpen}
+            setTapSelectModalOpen={setTapSelectModalOpen}
             AudioLibraryPathInputComponent={AudioLibraryPathInput}
             fileTrackSeconds={fileTrackSeconds}
             fileLengthSeconds={fileLengthSeconds}
@@ -1278,6 +1296,19 @@ export const CustomModelEditor: React.FC<CustomModelEditorProps> = ({
                 }}
                 keySelectFileFileBrowser={keySelectAudioFileBrowser}
                 requireTafHeader
+                zIndex={3200}
+            />
+
+            <SelectAudioModal
+                open={tapSelectModalOpen}
+                onClose={() => setTapSelectModalOpen(false)}
+                onSelect={(result) => {
+                    form.setFieldValue("tap", result.path);
+                    setTapSelectModalOpen(false);
+                }}
+                keySelectFileFileBrowser={0}
+                filetypeFilter={[".tap"]}
+                title="Select TAP source"
                 zIndex={3200}
             />
 
