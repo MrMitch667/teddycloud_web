@@ -142,7 +142,7 @@ export const CustomModelEditor: React.FC<CustomModelEditorProps> = ({
 
     const [imageManagerOpen, setImageManagerOpen] = useState(false);
     const [selectAudioModalOpen, setSelectAudioModalOpen] = useState(false);
-    // TAP source selection is separate from the model's generated TAF identities.
+    // Selecting a TAP source does not encode it; TAF generation remains an explicit action.
     const [tapSelectModalOpen, setTapSelectModalOpen] = useState(false);
     const [keySelectAudioFileBrowser, setKeySelectAudioFileBrowser] = useState(0);
     const [targetAudioPairIndex, setTargetAudioPairIndex] = useState<number | null>(null);
