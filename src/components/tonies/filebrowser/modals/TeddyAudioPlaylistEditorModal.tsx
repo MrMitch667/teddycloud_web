@@ -152,8 +152,8 @@ const TeddyAudioPlaylistEditor: React.FC<TeddyAudioPlaylistEditorProps> = ({
 
     const getCurrentDir = () => directoryTree.getPathFromNodeId(directoryTree.treeNodeId);
 
-    const computeAndSetFilepath = () => {
-        const fp = buildFilepath(getCurrentDir(), tafBaseName);
+    const computeAndSetFilepath = (filenameBase = tafBaseName) => {
+        const fp = buildFilepath(getCurrentDir(), filenameBase);
         form.setFieldsValue({ filepath: fp });
         return fp;
     };
@@ -386,14 +386,19 @@ const TeddyAudioPlaylistEditor: React.FC<TeddyAudioPlaylistEditorProps> = ({
                 onOk={async () => {
                     if (isInitializing) return;
 
-                    if (!tafBaseName.trim()) {
+                    const filenameBase =
+                        tafBaseName.trim() ||
+                        (!isEditMode ? String(form.getFieldValue("audio_id") ?? "").trim() : "");
+
+                    if (!filenameBase) {
                         form.setFields([
                             { name: "filepath", errors: [t("tonies.tapEditor.filePathRequired")] },
                         ]);
                         return;
                     }
 
-                    computeAndSetFilepath();
+                    if (!tafBaseName.trim()) setTafBaseName(filenameBase);
+                    computeAndSetFilepath(filenameBase);
 
                     await form.validateFields();
                     onCreate(form.getFieldsValue() as TAPFormValues);
@@ -461,12 +466,14 @@ const TeddyAudioPlaylistEditor: React.FC<TeddyAudioPlaylistEditorProps> = ({
                                 </div>
                             }
                             help={
-                                !tafBaseName.trim()
+                                !tafBaseName.trim() && isEditMode
                                     ? t("tonies.tapEditor.filePathRequired")
                                     : undefined
                             }
-                            validateStatus={!tafBaseName.trim() ? "error" : undefined}
-                            required
+                            validateStatus={
+                                !tafBaseName.trim() && isEditMode ? "error" : undefined
+                            }
+                            required={isEditMode}
                         >
                             <div style={{ display: "flex" }}>
                                 <DirectoryTreeSelect
