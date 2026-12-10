@@ -70,6 +70,7 @@ interface CustomModelFormProps {
     setTargetAudioPairIndex: (idx: number | null) => void;
     setKeySelectAudioFileBrowser: React.Dispatch<React.SetStateAction<number>>;
     setSelectAudioModalOpen: (open: boolean) => void;
+    setTapSelectModalOpen: (open: boolean) => void;
     AudioLibraryPathInputComponent: React.ComponentType<AudioLibraryPathInputProps>;
     /** Track starts (seconds) of the linked file, when known. */
     fileTrackSeconds?: number[];
@@ -98,6 +99,7 @@ export const CustomModelForm: React.FC<CustomModelFormProps> = ({
     setTargetAudioPairIndex,
     setKeySelectAudioFileBrowser,
     setSelectAudioModalOpen,
+    setTapSelectModalOpen,
     AudioLibraryPathInputComponent,
     fileTrackSeconds,
     fileLengthSeconds,
@@ -105,6 +107,7 @@ export const CustomModelForm: React.FC<CustomModelFormProps> = ({
     const { t } = useTranslation();
     // as saved: by position, without trailing empty rows
     const trackNames = toTrackArray((Form.useWatch("tracks", form) || []).map((row) => row?.track));
+    const tapSourceLinked = Boolean(String(Form.useWatch("tap", form) ?? "").trim());
     const fileTrackCount = fileTrackSeconds?.length ?? 0;
     const fileTrackDurations = toTrackDurations(fileTrackSeconds ?? [], fileLengthSeconds);
     const trackCountMismatch =
@@ -265,203 +268,246 @@ export const CustomModelForm: React.FC<CustomModelFormProps> = ({
             key: "audio",
             label: t("tonies.customEditor.sections.audio"),
             children: (
-                <Form.List name="audioPairs">
-                    {(fields, { remove }) => (
-                        <div
-                            style={{
-                                border: areAudioPairsChanged
-                                    ? `1px solid ${warningBorderColor}`
-                                    : "1px solid transparent",
-                                borderRadius: 8,
-                                padding: areAudioPairsChanged ? 8 : 0,
-                                marginBottom: 8,
-                            }}
-                        >
-                            <Alert
-                                type="info"
-                                showIcon
-                                style={{ marginBottom: 12 }}
-                                title={t("tonies.customEditor.coinHint.title")}
-                                description={t("tonies.customEditor.coinHint.description")}
-                            />
-                            {fields.map(({ key, name, ...restField }, idx) => {
-                                const baselineAudioId = String(
-                                    currentBaselineEntry?.audio_id?.[idx] ?? "",
-                                );
-                                const baselineHash = String(
-                                    currentBaselineEntry?.hash?.[idx] ?? "",
-                                );
-                                return (
-                                    <Row key={key} gutter={[12, 0]} style={{ marginTop: 8 }}>
-                                        <Col xs={24} md={10}>
-                                            <Form.Item
-                                                label={
-                                                    idx === 0
-                                                        ? t(
-                                                              "tonies.customEditor.audio.libraryLabel",
-                                                              {
-                                                                  library:
-                                                                      t("tonies.library.title"),
-                                                              },
-                                                          )
-                                                        : ""
-                                                }
-                                                shouldUpdate={(prev, next) =>
-                                                    prev?.audioPairs?.[name] !==
-                                                    next?.audioPairs?.[name]
-                                                }
-                                            >
-                                                {() => {
-                                                    const audioId = String(
-                                                        form.getFieldValue([
-                                                            "audioPairs",
-                                                            name,
-                                                            "audio_id",
-                                                        ]) ?? "",
-                                                    ).trim();
-                                                    const hashValue = String(
-                                                        form.getFieldValue([
-                                                            "audioPairs",
-                                                            name,
-                                                            "hash",
-                                                        ]) ?? "",
-                                                    ).trim();
-                                                    const pathValue =
-                                                        form.getFieldValue([
-                                                            "audioPairs",
-                                                            name,
-                                                            "path",
-                                                        ]) || "";
-                                                    const isUnchanged =
-                                                        audioId === baselineAudioId &&
-                                                        hashValue === baselineHash;
-                                                    return (
-                                                        <AudioLibraryPathInputComponent
-                                                            audioId={audioId}
-                                                            hash={hashValue}
-                                                            storedPath={pathValue}
-                                                            overlay={overlay}
-                                                            placeholder={t(
-                                                                "tonies.customEditor.audio.placeholder",
-                                                                {
-                                                                    library:
-                                                                        t("tonies.library.title"),
-                                                                },
-                                                            )}
-                                                            disabled={
-                                                                disablePerFieldInMultiSelect.audioPairs
-                                                            }
-                                                            changedInputStyle={changedInputStyle}
-                                                            areAudioPairsChanged={
-                                                                areAudioPairsChanged
-                                                            }
-                                                            isUnchanged={isUnchanged}
-                                                            onClear={() => {
-                                                                form.setFieldValue(
-                                                                    [
-                                                                        "audioPairs",
-                                                                        name,
-                                                                        "audio_id",
-                                                                    ],
-                                                                    "",
-                                                                );
-                                                                form.setFieldValue(
-                                                                    ["audioPairs", name, "hash"],
-                                                                    "",
-                                                                );
-                                                                form.setFieldValue(
-                                                                    ["audioPairs", name, "path"],
-                                                                    "",
-                                                                );
-                                                            }}
-                                                            onUndo={() => {
-                                                                form.setFieldValue(
-                                                                    [
-                                                                        "audioPairs",
-                                                                        name,
-                                                                        "audio_id",
-                                                                    ],
-                                                                    baselineAudioId,
-                                                                );
-                                                                form.setFieldValue(
-                                                                    ["audioPairs", name, "hash"],
-                                                                    baselineHash,
-                                                                );
-                                                                form.setFieldValue(
-                                                                    ["audioPairs", name, "path"],
-                                                                    "",
-                                                                );
-                                                            }}
-                                                            onBrowse={() => {
-                                                                setTargetAudioPairIndex(name);
-                                                                setKeySelectAudioFileBrowser(
-                                                                    (k) => k + 1,
-                                                                );
-                                                                setSelectAudioModalOpen(true);
-                                                            }}
-                                                        />
-                                                    );
-                                                }}
-                                            </Form.Item>
-                                        </Col>
-                                        <Col xs={24} md={6}>
-                                            <Form.Item
-                                                {...restField}
-                                                name={[name, "audio_id"]}
-                                                label={
-                                                    idx === 0
-                                                        ? t("tonies.addNewCustomTonieModal.audioId")
-                                                        : ""
-                                                }
-                                            >
-                                                <Input
-                                                    disabled={
-                                                        disablePerFieldInMultiSelect.audioPairs
+                <>
+                    <Form.Item
+                        label="TAP source"
+                        extra="Optional. The tracklist is read from this TAP and refreshed when the file changes."
+                    >
+                        <Space.Compact style={{ width: "100%" }}>
+                            <Form.Item name="tap" noStyle>
+                                <Input placeholder="lib://folder/playlist.tap" />
+                            </Form.Item>
+                            <Button htmlType="button" onClick={() => setTapSelectModalOpen(true)}>
+                                Browse
+                            </Button>
+                        </Space.Compact>
+                    </Form.Item>
+                    <Form.List name="audioPairs">
+                        {(fields, { remove }) => (
+                            <div
+                                style={{
+                                    border: areAudioPairsChanged
+                                        ? `1px solid ${warningBorderColor}`
+                                        : "1px solid transparent",
+                                    borderRadius: 8,
+                                    padding: areAudioPairsChanged ? 8 : 0,
+                                    marginBottom: 8,
+                                }}
+                            >
+                                <Alert
+                                    type="info"
+                                    showIcon
+                                    style={{ marginBottom: 12 }}
+                                    title={t("tonies.customEditor.coinHint.title")}
+                                    description={t("tonies.customEditor.coinHint.description")}
+                                />
+                                {fields.map(({ key, name, ...restField }, idx) => {
+                                    const baselineAudioId = String(
+                                        currentBaselineEntry?.audio_id?.[idx] ?? "",
+                                    );
+                                    const baselineHash = String(
+                                        currentBaselineEntry?.hash?.[idx] ?? "",
+                                    );
+                                    return (
+                                        <Row key={key} gutter={[12, 0]} style={{ marginTop: 8 }}>
+                                            <Col xs={24} md={10}>
+                                                <Form.Item
+                                                    label={
+                                                        idx === 0
+                                                            ? t(
+                                                                  "tonies.customEditor.audio.libraryLabel",
+                                                                  {
+                                                                      library:
+                                                                          t("tonies.library.title"),
+                                                                  },
+                                                              )
+                                                            : ""
                                                     }
-                                                    placeholder="audio_id"
-                                                    style={changedInputStyle(areAudioPairsChanged)}
-                                                />
-                                            </Form.Item>
-                                        </Col>
-                                        <Col xs={24} md={fields.length > 1 ? 6 : 8}>
-                                            <Form.Item
-                                                {...restField}
-                                                name={[name, "hash"]}
-                                                label={
-                                                    idx === 0
-                                                        ? t("tonies.addNewCustomTonieModal.hash")
-                                                        : ""
-                                                }
-                                            >
-                                                <Input
-                                                    disabled={
-                                                        disablePerFieldInMultiSelect.audioPairs
+                                                    shouldUpdate={(prev, next) =>
+                                                        prev?.audioPairs?.[name] !==
+                                                        next?.audioPairs?.[name]
                                                     }
-                                                    placeholder="hash"
-                                                    style={changedInputStyle(areAudioPairsChanged)}
-                                                />
-                                            </Form.Item>
-                                        </Col>
-                                        {fields.length > 1 && (
-                                            <Col xs={24} md={2}>
-                                                <Form.Item label={idx === 0 ? " " : ""}>
-                                                    <Button
+                                                >
+                                                    {() => {
+                                                        const audioId = String(
+                                                            form.getFieldValue([
+                                                                "audioPairs",
+                                                                name,
+                                                                "audio_id",
+                                                            ]) ?? "",
+                                                        ).trim();
+                                                        const hashValue = String(
+                                                            form.getFieldValue([
+                                                                "audioPairs",
+                                                                name,
+                                                                "hash",
+                                                            ]) ?? "",
+                                                        ).trim();
+                                                        const pathValue =
+                                                            form.getFieldValue([
+                                                                "audioPairs",
+                                                                name,
+                                                                "path",
+                                                            ]) || "";
+                                                        const isUnchanged =
+                                                            audioId === baselineAudioId &&
+                                                            hashValue === baselineHash;
+                                                        return (
+                                                            <AudioLibraryPathInputComponent
+                                                                audioId={audioId}
+                                                                hash={hashValue}
+                                                                storedPath={pathValue}
+                                                                overlay={overlay}
+                                                                placeholder={t(
+                                                                    "tonies.customEditor.audio.placeholder",
+                                                                    {
+                                                                        library:
+                                                                            t(
+                                                                                "tonies.library.title",
+                                                                            ),
+                                                                    },
+                                                                )}
+                                                                disabled={
+                                                                    disablePerFieldInMultiSelect.audioPairs
+                                                                }
+                                                                changedInputStyle={
+                                                                    changedInputStyle
+                                                                }
+                                                                areAudioPairsChanged={
+                                                                    areAudioPairsChanged
+                                                                }
+                                                                isUnchanged={isUnchanged}
+                                                                onClear={() => {
+                                                                    form.setFieldValue(
+                                                                        [
+                                                                            "audioPairs",
+                                                                            name,
+                                                                            "audio_id",
+                                                                        ],
+                                                                        "",
+                                                                    );
+                                                                    form.setFieldValue(
+                                                                        [
+                                                                            "audioPairs",
+                                                                            name,
+                                                                            "hash",
+                                                                        ],
+                                                                        "",
+                                                                    );
+                                                                    form.setFieldValue(
+                                                                        [
+                                                                            "audioPairs",
+                                                                            name,
+                                                                            "path",
+                                                                        ],
+                                                                        "",
+                                                                    );
+                                                                }}
+                                                                onUndo={() => {
+                                                                    form.setFieldValue(
+                                                                        [
+                                                                            "audioPairs",
+                                                                            name,
+                                                                            "audio_id",
+                                                                        ],
+                                                                        baselineAudioId,
+                                                                    );
+                                                                    form.setFieldValue(
+                                                                        [
+                                                                            "audioPairs",
+                                                                            name,
+                                                                            "hash",
+                                                                        ],
+                                                                        baselineHash,
+                                                                    );
+                                                                    form.setFieldValue(
+                                                                        [
+                                                                            "audioPairs",
+                                                                            name,
+                                                                            "path",
+                                                                        ],
+                                                                        "",
+                                                                    );
+                                                                }}
+                                                                onBrowse={() => {
+                                                                    setTargetAudioPairIndex(name);
+                                                                    setKeySelectAudioFileBrowser(
+                                                                        (k) => k + 1,
+                                                                    );
+                                                                    setSelectAudioModalOpen(true);
+                                                                }}
+                                                            />
+                                                        );
+                                                    }}
+                                                </Form.Item>
+                                            </Col>
+                                            <Col xs={24} md={6}>
+                                                <Form.Item
+                                                    {...restField}
+                                                    name={[name, "audio_id"]}
+                                                    label={
+                                                        idx === 0
+                                                            ? t(
+                                                                  "tonies.addNewCustomTonieModal.audioId",
+                                                              )
+                                                            : ""
+                                                    }
+                                                >
+                                                    <Input
                                                         disabled={
                                                             disablePerFieldInMultiSelect.audioPairs
                                                         }
-                                                        onClick={() => remove(name)}
-                                                    >
-                                                        -
-                                                    </Button>
+                                                        placeholder="audio_id"
+                                                        style={changedInputStyle(
+                                                            areAudioPairsChanged,
+                                                        )}
+                                                    />
                                                 </Form.Item>
                                             </Col>
-                                        )}
-                                    </Row>
-                                );
-                            })}
-                        </div>
-                    )}
-                </Form.List>
+                                            <Col xs={24} md={fields.length > 1 ? 6 : 8}>
+                                                <Form.Item
+                                                    {...restField}
+                                                    name={[name, "hash"]}
+                                                    label={
+                                                        idx === 0
+                                                            ? t(
+                                                                  "tonies.addNewCustomTonieModal.hash",
+                                                              )
+                                                            : ""
+                                                    }
+                                                >
+                                                    <Input
+                                                        disabled={
+                                                            disablePerFieldInMultiSelect.audioPairs
+                                                        }
+                                                        placeholder="hash"
+                                                        style={changedInputStyle(
+                                                            areAudioPairsChanged,
+                                                        )}
+                                                    />
+                                                </Form.Item>
+                                            </Col>
+                                            {fields.length > 1 && (
+                                                <Col xs={24} md={2}>
+                                                    <Form.Item label={idx === 0 ? " " : ""}>
+                                                        <Button
+                                                            disabled={
+                                                                disablePerFieldInMultiSelect.audioPairs
+                                                            }
+                                                            onClick={() => remove(name)}
+                                                        >
+                                                            -
+                                                        </Button>
+                                                    </Form.Item>
+                                                </Col>
+                                            )}
+                                        </Row>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </Form.List>
+                </>
             ),
         },
         {
@@ -480,6 +526,14 @@ export const CustomModelForm: React.FC<CustomModelFormProps> = ({
                                 marginBottom: 8,
                             }}
                         >
+                            {tapSourceLinked && (
+                                <Alert
+                                    type="info"
+                                    showIcon
+                                    style={{ marginBottom: 12 }}
+                                    message="Track names are synchronized from the linked TAP source. Re-encode manually after changing the TAP to update the audio."
+                                />
+                            )}
                             {trackCountMismatch && (
                                 <Alert
                                     type={trackNames.length > fileTrackCount ? "info" : "warning"}
@@ -526,7 +580,10 @@ export const CustomModelForm: React.FC<CustomModelFormProps> = ({
                                             }
                                         >
                                             <Input
-                                                disabled={disablePerFieldInMultiSelect.tracks}
+                                                disabled={
+                                                    disablePerFieldInMultiSelect.tracks ||
+                                                    tapSourceLinked
+                                                }
                                                 style={changedInputStyle(areTracksChanged)}
                                                 prefix={
                                                     idx < fileTrackCount ? (
@@ -542,7 +599,10 @@ export const CustomModelForm: React.FC<CustomModelFormProps> = ({
                                     </Col>
                                     <Col xs={24} md={2}>
                                         <Button
-                                            disabled={disablePerFieldInMultiSelect.tracks}
+                                            disabled={
+                                                disablePerFieldInMultiSelect.tracks ||
+                                                tapSourceLinked
+                                            }
                                             style={{ marginTop: idx === 0 ? 30 : 0 }}
                                             onClick={() => remove(name)}
                                         >
@@ -552,7 +612,7 @@ export const CustomModelForm: React.FC<CustomModelFormProps> = ({
                                 </Row>
                             ))}
                             <Button
-                                disabled={disablePerFieldInMultiSelect.tracks}
+                                disabled={disablePerFieldInMultiSelect.tracks || tapSourceLinked}
                                 type="dashed"
                                 onClick={() => add({ track: "" })}
                                 block

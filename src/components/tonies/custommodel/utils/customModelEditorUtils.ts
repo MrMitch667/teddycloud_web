@@ -122,6 +122,7 @@ export const toFormValues = (entry: CustomEntry): FormValues => ({
     language: entry.language ?? "",
     category: entry.category ?? "",
     pic: entry.pic ?? "",
+    tap: entry.tap ?? "",
     audioPairs: audioPairsForForm(entry),
     tracks:
         entry.tracks && entry.tracks.length > 0
@@ -162,6 +163,7 @@ export const normalizeEntryFromApi = (entry: unknown): CustomEntry => {
         language: toOptionalText(source.language),
         category: toOptionalText(source.category),
         pic: toOptionalText(source.pic),
+        tap: toOptionalText(source.tap),
     };
 };
 
@@ -196,6 +198,7 @@ export const toEntry = (values: FormValues): CustomEntry => {
         language: languageNormalized,
         category: toOptionalText(values.category),
         pic: toOptionalText(values.pic),
+        tap: toOptionalText(values.tap),
     };
 };
 
